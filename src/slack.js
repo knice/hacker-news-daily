@@ -1,5 +1,5 @@
 const TIMEOUT_MS = 10_000
-const HEADING = 'Top Hacker News stories of the last day'
+const HEADING = 'Popular Hacker News posts from the last day'
 
 /**
  * Build a Slack Block Kit payload from a list of stories.
@@ -58,7 +58,7 @@ function link(url, label) {
 }
 
 function plural(count, noun) {
-  return `${count} ${noun}${count === 1 ? '' : 's'}`
+  return `${noun}${count === 1 ? '' : 's'}`
 }
 
 // Slack reads &, < and > as control characters in message text.
