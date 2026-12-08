@@ -1,7 +1,0 @@
-{
-  "lambda": {
-    "role": "lambda-daily-messages-executor",
-    "name": "lambda-daily-messages",
-    "region": "us-west-1"
-  }
-}
