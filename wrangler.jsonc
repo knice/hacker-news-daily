@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hacker-news-daily",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "triggers": {
+    // 14:00 UTC, Monday to Friday (7 AM Pacific Daylight Time)
+    "crons": ["0 14 * * MON-FRI"]
+  },
+  "observability": {
+    "enabled": true
+  }
+}

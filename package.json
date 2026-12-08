@@ -1,15 +1,23 @@
 {
-  "name": "lambda-daily-messages",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "name": "hacker-news-daily",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Cloudflare Worker that posts the top Hacker News stories of the last day to Slack every weekday morning.",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=22"
   },
-  "keywords": [],
-  "author": "",
+  "scripts": {
+    "dev": "wrangler dev --test-scheduled",
+    "trigger": "curl --silent --show-error --fail-with-body \"http://localhost:8787/__scheduled?cron=0+14+*+*+MON-FRI\"",
+    "test": "node --test \"test/**/*.test.js\"",
+    "deploy": "wrangler deploy",
+    "secret": "wrangler secret put SLACK_WEBHOOK_URL",
+    "logs": "wrangler tail"
+  },
   "license": "ISC",
-  "dependencies": {
-    "minimal-request-promise": "^1.5.0"
+  "devDependencies": {
+    "wrangler": "^4.172.0"
   }
 }
