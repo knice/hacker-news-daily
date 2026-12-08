@@ -1,26 +1,59 @@
 # Hacker News Morning Snapshot
 
-This is an AWS Lambda application that ran on Node 18 for 9 years. It ran on a schedule job every weekday morning at 7 AM (`cron(0 14 ? * 2-6 *)`). It fetched the latest five stories from a Hacker News proxy and posted the stories in a Slack message using a webhook URL.
+A Cloudflare Worker that posts the eight most popular Hacker News stories of the last day to Slack on weekday mornings. Read [README.md](README.md) first for setup, commands, deploy steps and the schedule. This file holds only what the README does not.
 
-Your job is to recreate this application as a Cloudflare worker. Update the application code to a modern Node runtime version and current Javascript coding standards and best practices, focusing on efficiency and performance.
+## History
 
-Here's what the app should do:
+This app ran for 9 years as an AWS Lambda function on Node 18, written with Claudia.js. It was rebuilt as a Cloudflare Worker in December 2026. The Lambda code is in git history (commit `9d51a26`). There are no plans to deploy to AWS again, so do not add AWS tooling.
 
-1. Fetch the first eight stories from the front page of Hacker News or a sufficient proxy
-2. Format those stories as a payload for a Slack message
-3. Send them to the Slack web hook URL
+## Rules
 
-## Decisions
+1. Use atomic git commits with Conventional Commits prefixes. Do not add AI attribution.
+2. Add node packages only when necessary, and ask the owner first.
+3. Do not post to the real Slack webhook without permission from the owner. See "Local runs" below.
+4. Do not deploy without permission from the owner. `npm run deploy` makes the Cron Trigger live.
 
-1. Prepare this application to work on Cloudflare workers
-2. Test it locally using Cloudflare's developer cli tools
-3. The original was written in Claudia.js, you do not need to keep this app in the same framework
-4. Previously, the app did not properly link top stories that were Hacker New posts. Fix that
-5. Explore using hono.js, or no framework if that makes more sense
-6. Write proper tests. so we know it works as expected
-7. The original app fetched five stories. This app should fetch eight
-8. If there is a better source that can fetch the *most popular* stories of the last day rather than just the current eight on the homepage, suggest that source for consideration
-9. The AWS template.yaml file is only there for reference. I have no plans to deploy this to AWS in the future
-10. Deploy it to Cloudflare or add the commands to do so as node scripts
-11. Use atomic git commits
-12. Only add node packages as needed and with consultation
+## Decisions already made
+
+Do not reopen these without a reason from the owner.
+
+- **No framework.** The Worker has only a `scheduled` handler and no routes, so Hono gives no benefit.
+- **No runtime dependencies.** `fetch`, `URLSearchParams` and `AbortSignal.timeout` do all the work.
+- **Algolia, not Firebase.** The official Firebase API gives the current front page and needs nine requests. The Algolia search API gives the top stories of the last 24 hours in one request.
+- **Tests use `node:test`.** The owner chose this over `vitest` with `@cloudflare/vitest-pool-workers` to keep Wrangler as the only dev dependency. The tests run in Node, not in the Workers runtime.
+- **JavaScript with JSDoc types.** There is no TypeScript and no build step.
+- **Block Kit message.** The Lambda app used the legacy `attachments` format.
+
+## Code conventions
+
+- ES modules, no semicolons, single quotes, two-space indent. There is no linter or formatter; match the existing files.
+- `src/hacker-news.js` and `src/slack.js` call the global `fetch`. Tests replace it with `t.mock.method(globalThis, 'fetch', ...)`. Keep it that way so no test uses the network.
+- The `Story` typedef in `src/hacker-news.js` is the contract between the two modules.
+- Test files must end in `.test.js`. The test script uses a glob so that helper files such as `test/fixtures.js` do not run as tests.
+
+## Things that are easy to get wrong
+
+- **Algolia query.** An empty query on `/api/v1/search` sorts by points. `/api/v1/search_by_date` sorts by date and is the wrong endpoint. Text posts have no `url` attribute in the response at all.
+- **Algolia from a shell.** URL-encode the `>` in `numericFilters` (`created_at_i%3E...`) when you use `curl`, or the API returns an error.
+- **Time window.** The handler uses `controller.scheduledTime`, not `Date.now()`, so a late or repeated run gets the same 24-hour window.
+- **Slack escaping.** Message text must escape `&`, `<` and `>`. A raw `|` or `>` in a URL ends the link early. `src/slack.js` handles both; keep the tests for them.
+- **Slack name and icon.** `username` and `icon_emoji` work only with legacy incoming webhooks. App-based webhooks ignore them.
+- **Cron syntax.** Cloudflare counts days of the week from 1 = Sunday, which is different from standard cron. Use day names (`MON-FRI`) to prevent mistakes. Times are UTC.
+- **Environment variable.** The name is `SLACK_WEBHOOK_URL`. The Lambda app used `SlackWebhookUrl`.
+- **`GET /` returns 500 in `wrangler dev`.** This is correct. The Worker has no `fetch` handler.
+
+## Local runs without a real Slack post
+
+`npm run trigger` posts to the webhook in `.env`. To do a full local run safely, point the Worker at a local HTTP server instead:
+
+1. Start a small server that accepts a POST and returns `ok`, for example on port 8798.
+2. Write a temporary env file outside the repo with `SLACK_WEBHOOK_URL=http://127.0.0.1:8798/hook`.
+3. Run `npx wrangler dev --test-scheduled --env-file <that file>`.
+4. Request `http://localhost:8787/__scheduled?cron=0+14+*+*+MON-FRI` and look for `Sent 8 stories to Slack.` in the Wrangler output.
+
+`npx wrangler deploy --dry-run` checks the config and the bundle without a Cloudflare login.
+
+## Not yet verified
+
+- The Worker has not been deployed. Cloudflare checks the cron expression only at deploy time.
+- There is no CI. Run `npm test` before each commit.
