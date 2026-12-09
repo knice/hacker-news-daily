@@ -34,8 +34,8 @@ test('fetches eight stories and posts them to the Slack webhook', async (t) => {
 
   assert.equal(slack[0], WEBHOOK_URL)
   const payload = JSON.parse(slack[1].body)
-  assert.equal(payload.blocks.length, hits.length * 2 + 1)
-  assert.match(payload.blocks[3].text.text, /news\.ycombinator\.com\/item\?id=102\|Ask HN/)
+  assert.equal(payload.attachments.length, hits.length)
+  assert.equal(payload.attachments[1].title_link, 'https://news.ycombinator.com/item?id=102')
 })
 
 test('throws before any request when the webhook URL is not set', async (t) => {

@@ -22,7 +22,7 @@ Do not reopen these without a reason from the owner.
 - **Algolia, not Firebase.** The official Firebase API gives the current front page and needs nine requests. The Algolia search API gives the top stories of the last 24 hours in one request.
 - **Tests use `node:test`.** The owner chose this over `vitest` with `@cloudflare/vitest-pool-workers` to keep Wrangler as the only dev dependency. The tests run in Node, not in the Workers runtime.
 - **JavaScript with JSDoc types.** There is no TypeScript and no build step.
-- **Block Kit message.** The Lambda app used the legacy `attachments` format.
+- **Slack attachments, not Block Kit.** Attachments are a legacy format, but the owner chose them. The footer shows as small text close to the title. Block Kit has a fixed, wide gap between blocks.
 
 ## Code conventions
 

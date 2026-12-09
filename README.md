@@ -6,7 +6,7 @@ A Cloudflare Worker that posts the eight most popular Hacker News stories of the
 
 1. A Cron Trigger (`0 14 * * MON-FRI`) calls the `scheduled` handler in [src/index.js](src/index.js).
 2. [src/hacker-news.js](src/hacker-news.js) gets the stories from the [Algolia Hacker News API](https://hn.algolia.com/api) in one request.
-3. [src/slack.js](src/slack.js) builds a Block Kit message and posts it to the Slack webhook.
+3. [src/slack.js](src/slack.js) builds a message with one attachment for each story and posts it to the Slack webhook.
 
 Each title links to the article. Text posts (Ask HN, Tell HN) have no article, so the title links to the Hacker News discussion. The comment count always links to the discussion.
 

@@ -2,23 +2,19 @@ const TIMEOUT_MS = 10_000
 const HEADING = 'Popular Hacker News posts from the last day'
 
 /**
- * Build a Slack Block Kit payload from a list of stories.
+ * Build a Slack message payload with one attachment for each story.
  *
  * @param {import('./hacker-news.js').Story[]} stories
  * @returns {object} Slack incoming-webhook payload
  */
 export function buildSlackMessage(stories) {
   return {
-    // Shown in notifications and by clients that cannot render blocks.
     text: `${HEADING}:`,
     username: 'Hacker News',
     icon_emoji: ':rolled_up_newspaper:',
     unfurl_links: false,
     unfurl_media: false,
-    blocks: [
-      { type: 'header', text: { type: 'plain_text', text: HEADING } },
-      ...stories.flatMap(storyBlocks),
-    ],
+    attachments: stories.map(toAttachment),
   }
 }
 
@@ -42,21 +38,18 @@ export async function sendSlackMessage(webhookUrl, message) {
   }
 }
 
-// A context block renders smaller and lighter than a section block.
-function storyBlocks(story) {
-  const title = link(story.url, story.title)
+// Attachments are a legacy Slack format. They stay in use here because the
+// footer shows as small text close to the title, which Block Kit cannot do.
+function toAttachment(story) {
   const points = plural(story.points, 'point')
   const comments = link(story.commentsUrl, plural(story.commentCount, 'comment'))
 
-  return [
-    { type: 'section', text: { type: 'mrkdwn', text: `*${title}*` } },
-    {
-      type: 'context',
-      elements: [
-        { type: 'mrkdwn', text: `${points} by ${escapeText(story.author)} · ${comments}` },
-      ],
-    },
-  ]
+  return {
+    fallback: story.title,
+    title: escapeText(story.title),
+    title_link: story.url,
+    footer: `${points} by ${escapeText(story.author)} · ${comments}`,
+  }
 }
 
 function link(url, label) {
