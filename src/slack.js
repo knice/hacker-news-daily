@@ -17,10 +17,7 @@ export function buildSlackMessage(stories) {
     unfurl_media: false,
     blocks: [
       { type: 'header', text: { type: 'plain_text', text: HEADING } },
-      ...stories.map((story, index) => ({
-        type: 'section',
-        text: { type: 'mrkdwn', text: formatStory(story, index + 1) },
-      })),
+      ...stories.flatMap(storyBlocks),
     ],
   }
 }
@@ -45,12 +42,21 @@ export async function sendSlackMessage(webhookUrl, message) {
   }
 }
 
-function formatStory(story, position) {
+// A context block renders smaller and lighter than a section block.
+function storyBlocks(story) {
   const title = link(story.url, story.title)
   const points = plural(story.points, 'point')
   const comments = link(story.commentsUrl, plural(story.commentCount, 'comment'))
 
-  return `*${position}. ${title}*\n${points} by ${escapeText(story.author)} · ${comments}`
+  return [
+    { type: 'section', text: { type: 'mrkdwn', text: `*${title}*` } },
+    {
+      type: 'context',
+      elements: [
+        { type: 'mrkdwn', text: `${points} by ${escapeText(story.author)} · ${comments}` },
+      ],
+    },
+  ]
 }
 
 function link(url, label) {
@@ -58,7 +64,7 @@ function link(url, label) {
 }
 
 function plural(count, noun) {
-  return `${noun}${count === 1 ? '' : 's'}`
+  return `${count} ${noun}${count === 1 ? '' : 's'}`
 }
 
 // Slack reads &, < and > as control characters in message text.

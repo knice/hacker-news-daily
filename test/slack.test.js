@@ -25,15 +25,13 @@ const textStory = {
   commentCount: 1,
 }
 
-test('builds a header block and one section for each story', () => {
+test('builds a header block, then a title and a detail block for each story', () => {
   const message = buildSlackMessage([linkStory, textStory])
 
-  assert.equal(message.text, 'Top Hacker News stories of the last day:')
-  assert.equal(message.blocks.length, 3)
-  assert.equal(message.blocks[0].type, 'header')
+  assert.equal(message.text, 'Popular Hacker News posts from the last day:')
   assert.deepEqual(
-    message.blocks.slice(1).map((block) => block.type),
-    ['section', 'section'],
+    message.blocks.map((block) => block.type),
+    ['header', 'section', 'context', 'section', 'context'],
   )
 })
 
@@ -42,18 +40,26 @@ test('links the title to the article and the comment count to the discussion', (
 
   assert.equal(
     blocks[1].text.text,
-    '*1. <https://example.com/parser?a=1%7C2|Show HN: A &lt;fast&gt; parser &amp; more>*\n' +
-      '512 points by alice · <https://news.ycombinator.com/item?id=101|120 comments>',
+    '*<https://example.com/parser?a=1%7C2|Show HN: A &lt;fast&gt; parser &amp; more>*',
   )
+  assert.deepEqual(blocks[2].elements, [
+    {
+      type: 'mrkdwn',
+      text: '512 points by alice · <https://news.ycombinator.com/item?id=101|120 comments>',
+    },
+  ])
 })
 
 test('links the title of a text post to its Hacker News discussion', () => {
   const { blocks } = buildSlackMessage([linkStory, textStory])
 
   assert.equal(
-    blocks[2].text.text,
-    '*2. <https://news.ycombinator.com/item?id=102|Ask HN: What are you working on?>*\n' +
-      '1 point by bob · <https://news.ycombinator.com/item?id=102|1 comment>',
+    blocks[3].text.text,
+    '*<https://news.ycombinator.com/item?id=102|Ask HN: What are you working on?>*',
+  )
+  assert.equal(
+    blocks[4].elements[0].text,
+    '1 point by bob · <https://news.ycombinator.com/item?id=102|1 comment>',
   )
 })
 
