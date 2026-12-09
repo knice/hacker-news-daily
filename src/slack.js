@@ -1,5 +1,5 @@
 const TIMEOUT_MS = 10_000
-const HEADING = 'Popular Hacker News posts from the last day'
+const HEADING = 'Hacker News stories from the last 24 hours'
 
 /**
  * Build a Slack message payload with one attachment for each story.
@@ -9,7 +9,7 @@ const HEADING = 'Popular Hacker News posts from the last day'
  */
 export function buildSlackMessage(stories) {
   return {
-    text: `${HEADING}:`,
+    text: `${HEADING}`,
     username: 'Hacker News',
     icon_emoji: ':rolled_up_newspaper:',
     unfurl_links: false,
