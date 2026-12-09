@@ -39,17 +39,13 @@ Put your Slack webhook URL in `.env`. Wrangler loads this file for local develop
 
 ## Deploy
 
-Log in one time with `npx wrangler login`. Then:
+Cloudflare deploys the Worker on each push to `main` on GitHub. The deploy does not run the tests, so run `npm test` before you push.
 
-```bash
-npm run deploy
-```
+`npm run deploy` does a manual deploy from your computer. Log in one time with `npx wrangler login` first.
 
-```bash
-npm run secret
-```
+The webhook URL is a secret on Cloudflare. To change it, run `npm run secret` and paste the new URL when Wrangler asks for it.
 
-Paste the webhook URL when Wrangler asks for it. The Worker has no public URL. It runs only on the schedule.
+The Worker has no public URL. It runs only on the schedule.
 
 ## Schedule
 

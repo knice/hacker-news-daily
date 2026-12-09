@@ -11,7 +11,7 @@ This app ran for 9 years as an AWS Lambda function on Node 18, written with Clau
 1. Use atomic git commits with Conventional Commits prefixes. Do not add AI attribution.
 2. Add node packages only when necessary, and ask the owner first.
 3. Do not post to the real Slack webhook without permission from the owner. See "Local runs" below.
-4. Do not deploy without permission from the owner. `npm run deploy` makes the Cron Trigger live.
+4. Do not push or deploy without permission from the owner. Each push to `main` on GitHub deploys the Worker.
 
 ## Decisions already made
 
@@ -53,7 +53,8 @@ Do not reopen these without a reason from the owner.
 
 `npx wrangler deploy --dry-run` checks the config and the bundle without a Cloudflare login.
 
-## Not yet verified
+## Deploys
 
-- The Worker has not been deployed. Cloudflare checks the cron expression only at deploy time.
-- There is no CI. Run `npm test` before each commit.
+- Cloudflare deploys the Worker on each push to `main` on GitHub. The owner set this up in the Cloudflare dashboard, so the repo has no workflow file for it.
+- The deploy does not run the tests. Run `npm test` before each commit and before each push.
+- `SLACK_WEBHOOK_URL` is set as a secret on Cloudflare. A deploy does not change it.
