@@ -1,10 +1,10 @@
 # Hacker News Morning Snapshot
 
-A Cloudflare Worker that posts the eight most popular Hacker News stories of the last 24 hours to Slack. It runs every weekday at 14:00 UTC.
+A Cloudflare Worker that posts the eight most popular Hacker News stories of the last 24 hours to Slack. It runs every weekday at 13:42 UTC.
 
 ## How it works
 
-1. A Cron Trigger (`0 14 * * MON-FRI`) calls the `scheduled` handler in [src/index.js](src/index.js).
+1. A Cron Trigger (`42 13 * * MON-FRI`) calls the `scheduled` handler in [src/index.js](src/index.js).
 2. [src/hacker-news.js](src/hacker-news.js) gets the stories from the [Algolia Hacker News API](https://hn.algolia.com/api) in one request.
 3. [src/slack.js](src/slack.js) builds a message with one attachment for each story and posts it to the Slack webhook.
 
@@ -49,4 +49,4 @@ The Worker has no public URL. It runs only on the schedule.
 
 ## Schedule
 
-Cloudflare cron expressions use UTC. 14:00 UTC is 7 AM Pacific Daylight Time and 6 AM Pacific Standard Time. Change `triggers.crons` in [wrangler.jsonc](wrangler.jsonc) to move it.
+Cloudflare cron expressions use UTC. 13:42 UTC is 5:42 AM Pacific Standard Time and 6:42 AM Pacific Daylight Time. Change `triggers.crons` in [wrangler.jsonc](wrangler.jsonc) to move it.

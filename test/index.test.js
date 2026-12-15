@@ -5,7 +5,7 @@ import worker from '../src/index.js'
 import { hits, jsonResponse } from './fixtures.js'
 
 const WEBHOOK_URL = 'https://hooks.slack.test/services/T000/B000/XXXX'
-const controller = { cron: '0 14 * * MON-FRI', scheduledTime: Date.UTC(2026, 11, 8, 14, 0, 0) }
+const controller = { cron: '42 13 * * MON-FRI', scheduledTime: Date.UTC(2026, 11, 8, 13, 42, 0) }
 
 /** Replace fetch with a fake Hacker News API and a fake Slack webhook. */
 function mockNetwork(t, searchHits) {

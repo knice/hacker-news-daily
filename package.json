@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "wrangler dev --test-scheduled",
-    "trigger": "curl --silent --show-error --fail-with-body \"http://localhost:8787/__scheduled?cron=0+14+*+*+MON-FRI\"",
+    "trigger": "curl --silent --show-error --fail-with-body \"http://localhost:8787/__scheduled?cron=42+13+*+*+MON-FRI\"",
     "test": "node --test \"test/**/*.test.js\"",
     "deploy": "wrangler deploy",
     "secret": "wrangler secret put SLACK_WEBHOOK_URL",
