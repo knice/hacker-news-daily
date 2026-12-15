@@ -64,3 +64,33 @@ test('throws when the API responds with an error status', async (t) => {
 
   await assert.rejects(fetchTopStories({ now: NOW }), /status 503/)
 })
+
+function timeoutError() {
+  return new DOMException('The operation was aborted due to timeout', 'TimeoutError')
+}
+
+test('tries the request again after a timeout', async (t) => {
+  let calls = 0
+  const fetchMock = t.mock.method(globalThis, 'fetch', async () => {
+    calls += 1
+    if (calls === 1) throw timeoutError()
+    return jsonResponse({ hits })
+  })
+  const warn = t.mock.method(console, 'warn', () => {})
+
+  const stories = await fetchTopStories({ now: NOW })
+
+  assert.equal(stories.length, hits.length)
+  assert.equal(fetchMock.mock.callCount(), 2)
+  assert.equal(warn.mock.callCount(), 1)
+})
+
+test('throws the timeout error after three failed attempts', async (t) => {
+  const fetchMock = t.mock.method(globalThis, 'fetch', async () => {
+    throw timeoutError()
+  })
+  t.mock.method(console, 'warn', () => {})
+
+  await assert.rejects(fetchTopStories({ now: NOW }), { name: 'TimeoutError' })
+  assert.equal(fetchMock.mock.callCount(), 3)
+})
