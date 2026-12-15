@@ -57,7 +57,22 @@ test('sends no message when there are no stories', async (t) => {
 
 test('does not post to Slack when the Hacker News request fails', async (t) => {
   const fetchMock = t.mock.method(globalThis, 'fetch', async () => jsonResponse({}, 500))
+  t.mock.method(console, 'error', () => {})
 
   await assert.rejects(worker.scheduled(controller, { SLACK_WEBHOOK_URL: WEBHOOK_URL }), /status 500/)
   assert.equal(fetchMock.mock.callCount(), 1)
+})
+
+test('logs the step that failed when a request times out', async (t) => {
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    if (String(url).startsWith('https://hn.algolia.com/')) return jsonResponse({ hits })
+    throw new DOMException('The operation was aborted due to timeout', 'TimeoutError')
+  })
+  const error = t.mock.method(console, 'error', () => {})
+
+  await assert.rejects(worker.scheduled(controller, { SLACK_WEBHOOK_URL: WEBHOOK_URL }), {
+    name: 'TimeoutError',
+  })
+  assert.equal(error.mock.callCount(), 1)
+  assert.match(error.mock.calls[0].arguments[0], /^Slack post failed after \d+ ms: TimeoutError/)
 })
