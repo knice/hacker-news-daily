@@ -22,7 +22,7 @@ Do not reopen these without a reason from the owner.
 - **Algolia, not Firebase.** The official Firebase API gives the current front page and needs nine requests. The Algolia search API gives the top stories of the last 24 hours in one request.
 - **Tests use `node:test`.** The owner chose this over `vitest` with `@cloudflare/vitest-pool-workers` to keep Wrangler as the only dev dependency. The tests run in Node, not in the Workers runtime.
 - **JavaScript with JSDoc types.** There is no TypeScript and no build step.
-- **Slack attachments, not Block Kit.** Attachments are a legacy format, but the owner chose them. The footer shows as small text close to the title. Block Kit has a fixed, wide gap between blocks.
+- **Block Kit, not Slack attachments.** The app used legacy attachments until December 2026, but Slack does not make links in an attachment footer clickable. Each story is a `section` block for the title and a `context` block for the small details line. The gap between blocks is wider than it was with attachments.
 
 ## Code conventions
 

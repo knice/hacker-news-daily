@@ -25,31 +25,46 @@ const textStory = {
   commentCount: 1,
 }
 
-test('builds a heading and one attachment for each story', () => {
+test('builds a heading block and two blocks for each story', () => {
   const message = buildSlackMessage([linkStory, textStory])
 
   // The exact words of the heading can change. Do not compare the full text.
   assert.match(message.text, /Hacker News/)
-  assert.equal(message.attachments.length, 2)
+  assert.match(message.blocks[0].text.text, /Hacker News/)
+  assert.equal(message.blocks.length, 5)
+  assert.equal(message.attachments, undefined)
 })
 
 test('links the title to the article and the comment count to the discussion', () => {
-  const [attachment] = buildSlackMessage([linkStory]).attachments
+  const [, title, details] = buildSlackMessage([linkStory]).blocks
 
-  assert.deepEqual(attachment, {
-    fallback: 'Show HN: A <fast> parser & more',
-    title: 'Show HN: A &lt;fast&gt; parser &amp; more',
-    title_link: 'https://example.com/parser?a=1|2',
-    footer: '512 points by alice · <https://news.ycombinator.com/item?id=101|120 comments>',
+  assert.deepEqual(title, {
+    type: 'section',
+    text: {
+      type: 'mrkdwn',
+      text: '*<https://example.com/parser?a=1%7C2|Show HN: A &lt;fast&gt; parser &amp; more>*',
+    },
+  })
+  assert.deepEqual(details, {
+    type: 'context',
+    elements: [
+      {
+        type: 'mrkdwn',
+        text: '512 points by alice · <https://news.ycombinator.com/item?id=101|120 comments>',
+      },
+    ],
   })
 })
 
 test('links the title of a text post to its Hacker News discussion', () => {
-  const [, attachment] = buildSlackMessage([linkStory, textStory]).attachments
+  const [, , , title, details] = buildSlackMessage([linkStory, textStory]).blocks
 
-  assert.equal(attachment.title_link, 'https://news.ycombinator.com/item?id=102')
   assert.equal(
-    attachment.footer,
+    title.text.text,
+    '*<https://news.ycombinator.com/item?id=102|Ask HN: What are you working on?>*',
+  )
+  assert.equal(
+    details.elements[0].text,
     '1 point by bob · <https://news.ycombinator.com/item?id=102|1 comment>',
   )
 })

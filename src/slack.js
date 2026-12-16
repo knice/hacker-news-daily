@@ -2,19 +2,21 @@ const TIMEOUT_MS = 10_000
 const HEADING = 'Hacker News stories from the last 24 hours'
 
 /**
- * Build a Slack message payload with one attachment for each story.
+ * Build a Slack message payload with Block Kit blocks: a heading, then a
+ * title block and a details block for each story.
  *
  * @param {import('./hacker-news.js').Story[]} stories
  * @returns {object} Slack incoming-webhook payload
  */
 export function buildSlackMessage(stories) {
   return {
-    text: `${HEADING}`,
+    // Slack shows the blocks. The text is for notifications and screen readers.
+    text: HEADING,
     username: 'Hacker News',
     icon_emoji: ':rolled_up_newspaper:',
     unfurl_links: false,
     unfurl_media: false,
-    attachments: stories.map(toAttachment),
+    blocks: [mrkdwnBlock('section', HEADING), ...stories.flatMap(toBlocks)],
   }
 }
 
@@ -38,18 +40,22 @@ export async function sendSlackMessage(webhookUrl, message) {
   }
 }
 
-// Attachments are a legacy Slack format. They stay in use here because the
-// footer shows as small text close to the title, which Block Kit cannot do.
-function toAttachment(story) {
+// The context block shows the details as small text below the title, and
+// the comments link in it is clickable.
+function toBlocks(story) {
   const points = plural(story.points, 'point')
   const comments = link(story.commentsUrl, plural(story.commentCount, 'comment'))
 
-  return {
-    fallback: story.title,
-    title: escapeText(story.title),
-    title_link: story.url,
-    footer: `${points} by ${escapeText(story.author)} · ${comments}`,
-  }
+  return [
+    mrkdwnBlock('section', `*${link(story.url, story.title)}*`),
+    mrkdwnBlock('context', `${points} by ${escapeText(story.author)} · ${comments}`),
+  ]
+}
+
+// A section block has one text object. A context block has a list of them.
+function mrkdwnBlock(type, text) {
+  const mrkdwn = { type: 'mrkdwn', text }
+  return type === 'context' ? { type, elements: [mrkdwn] } : { type, text: mrkdwn }
 }
 
 function link(url, label) {
