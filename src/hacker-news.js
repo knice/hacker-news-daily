@@ -25,7 +25,7 @@ const ATTEMPTS = 3
  * @param {number} [options.now] Current time in milliseconds
  * @returns {Promise<Story[]>}
  */
-export async function fetchTopStories({ limit = 8, now = Date.now() } = {}) {
+export async function fetchTopStories({ limit = 5, now = Date.now() } = {}) {
   const since = Math.floor(now / 1000) - DAY_IN_SECONDS
   const params = new URLSearchParams({
     tags: 'story',

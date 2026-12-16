@@ -16,7 +16,7 @@ function mockNetwork(t, searchHits) {
   )
 }
 
-test('fetches eight stories and posts them to the Slack webhook', async (t) => {
+test('fetches five stories and posts them to the Slack webhook', async (t) => {
   const fetchMock = mockNetwork(t, hits)
   t.mock.method(console, 'log', () => {})
 
@@ -26,7 +26,7 @@ test('fetches eight stories and posts them to the Slack webhook', async (t) => {
   const [search, slack] = fetchMock.mock.calls.map((call) => call.arguments)
 
   const searchUrl = new URL(search[0])
-  assert.equal(searchUrl.searchParams.get('hitsPerPage'), '8')
+  assert.equal(searchUrl.searchParams.get('hitsPerPage'), '5')
   assert.equal(
     searchUrl.searchParams.get('numericFilters'),
     `created_at_i>${controller.scheduledTime / 1000 - 86_400}`,

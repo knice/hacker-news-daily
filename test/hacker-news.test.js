@@ -15,7 +15,7 @@ test('requests the top stories of the last 24 hours in one call', async (t) => {
   const url = new URL(fetchMock.mock.calls[0].arguments[0])
   assert.equal(url.origin + url.pathname, 'https://hn.algolia.com/api/v1/search')
   assert.equal(url.searchParams.get('tags'), 'story')
-  assert.equal(url.searchParams.get('hitsPerPage'), '8')
+  assert.equal(url.searchParams.get('hitsPerPage'), '5')
   assert.equal(url.searchParams.get('numericFilters'), `created_at_i>${NOW / 1000 - 86_400}`)
 })
 

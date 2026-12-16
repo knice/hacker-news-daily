@@ -1,6 +1,6 @@
 # Hacker News Morning Snapshot
 
-A Cloudflare Worker that posts the eight most popular Hacker News stories of the last day to Slack on weekday mornings. Read [README.md](README.md) first for setup, commands, deploy steps and the schedule. This file holds only what the README does not.
+A Cloudflare Worker that posts the five most popular Hacker News stories of the last day to Slack on weekday mornings. Read [README.md](README.md) first for setup, commands, deploy steps and the schedule. This file holds only what the README does not.
 
 ## History
 
@@ -49,7 +49,7 @@ Do not reopen these without a reason from the owner.
 1. Start a small server that accepts a POST and returns `ok`, for example on port 8798.
 2. Write a temporary env file outside the repo with `SLACK_WEBHOOK_URL=http://127.0.0.1:8798/hook`.
 3. Run `npx wrangler dev --test-scheduled --env-file <that file>`.
-4. Request `http://localhost:8787/__scheduled?cron=42+13+*+*+MON-FRI` and look for `Sent 8 stories to Slack.` in the Wrangler output.
+4. Request `http://localhost:8787/__scheduled?cron=42+13+*+*+MON-FRI` and look for `Sent 5 stories to Slack.` in the Wrangler output.
 
 `npx wrangler deploy --dry-run` checks the config and the bundle without a Cloudflare login.
 

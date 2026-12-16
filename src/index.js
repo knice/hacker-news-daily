@@ -1,7 +1,7 @@
 import { fetchTopStories } from './hacker-news.js'
 import { buildSlackMessage, sendSlackMessage } from './slack.js'
 
-const STORY_COUNT = 8
+const STORY_COUNT = 5
 
 export default {
   /**

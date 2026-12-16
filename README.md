@@ -1,6 +1,6 @@
 # Hacker News Morning Snapshot
 
-A Cloudflare Worker that posts the eight most popular Hacker News stories of the last 24 hours to Slack. It runs every weekday at 13:42 UTC.
+A Cloudflare Worker that posts the five most popular Hacker News stories of the last 24 hours to Slack. It runs every weekday at 13:42 UTC.
 
 ## How it works
 
