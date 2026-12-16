@@ -19,7 +19,7 @@ Do not reopen these without a reason from the owner.
 
 - **No framework.** The Worker has only a `scheduled` handler and no routes, so Hono gives no benefit.
 - **No runtime dependencies.** `fetch`, `URLSearchParams` and `AbortSignal.timeout` do all the work.
-- **Algolia, not Firebase.** The official Firebase API gives the current front page and needs nine requests. The Algolia search API gives the top stories of the last 24 hours in one request.
+- **Algolia, not Firebase.** The Algolia search API gives the top stories of the last 24 hours in one request. The official Firebase API gives the current home page order and needs one request for the list and one for each story. The owner tried the Firebase home page feed in December 2026 and went back to Algolia. Algolia's `front_page` tag sorts by points, not by home page position, so it is not a substitute for Firebase.
 - **Tests use `node:test`.** The owner chose this over `vitest` with `@cloudflare/vitest-pool-workers` to keep Wrangler as the only dev dependency. The tests run in Node, not in the Workers runtime.
 - **JavaScript with JSDoc types.** There is no TypeScript and no build step.
 - **Block Kit, not Slack attachments.** The app used legacy attachments until December 2026, but Slack does not make links in an attachment footer clickable. Each story is a `section` block for the title and a `context` block for the small details line. The gap between blocks is wider than it was with attachments.
